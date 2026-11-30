@@ -384,6 +384,7 @@
       jobs:
         - openstack-s2i-content-provider:
             vars:
+              cifmw_install_yamls_sdk_version: v1.41.1
               s2i_ci_images: &s2i_images
                 - watcher/watcher-base
                 - nova/nova-api
