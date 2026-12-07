@@ -458,6 +458,12 @@
                 override-checkout: main
             vars:
               content_provider_registry_ip: '{{ s2i_content_provider_registry_ip }}'
+              cifmw_test_operator_tempest_image: >-
+                {{
+                  s2i_content_provider_registry_ip ~ ':5001/' ~
+                  s2i_ci_content.namespace ~ '/openstack-tempest'
+                }}
+              cifmw_test_operator_tempest_image_tag: '{{ s2i_ci_content.tag }}'
             files:
               - ^containers/watcher/
               - ^containers/base/
