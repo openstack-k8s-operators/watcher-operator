@@ -3,8 +3,8 @@ module github.com/openstack-k8s-operators/watcher-operator/api
 go 1.26.3
 
 require (
-	github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261126151057-6acd4550a5b7
-	github.com/openstack-k8s-operators/lib-common/modules/common v0.6.1-0.20261121125531-8c4903cdda25
+	github.com/openstack-k8s-operators/infra-operator/apis v0.6.1-0.20261207161106-623ce316a434
+	github.com/openstack-k8s-operators/lib-common/modules/common v0.6.1-0.20261207152910-009c9c508f8b
 	k8s.io/api v0.33.13
 	k8s.io/apimachinery v0.33.13
 	k8s.io/utils v0.0.0-20250820121507-0af2bda4dd1d
