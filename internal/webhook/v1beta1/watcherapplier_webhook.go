@@ -18,12 +18,9 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	watcherv1beta1 "github.com/openstack-k8s-operators/watcher-operator/api/v1beta1"
@@ -35,7 +32,7 @@ var watcherapplierlog = logf.Log.WithName("watcherapplier-resource")
 
 // SetupWatcherApplierWebhookWithManager registers the webhook for WatcherApplier in the manager.
 func SetupWatcherApplierWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&watcherv1beta1.WatcherApplier{}).
+	return ctrl.NewWebhookManagedBy(mgr, &watcherv1beta1.WatcherApplier{}).
 		WithValidator(&WatcherApplierCustomValidator{}).
 		WithDefaulter(&WatcherApplierCustomDefaulter{}).
 		Complete()
@@ -54,15 +51,10 @@ type WatcherApplierCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &WatcherApplierCustomDefaulter{}
+var _ admission.Defaulter[*watcherv1beta1.WatcherApplier] = &WatcherApplierCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind WatcherApplier.
-func (d *WatcherApplierCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	watcherapplier, ok := obj.(*watcherv1beta1.WatcherApplier)
-
-	if !ok {
-		return fmt.Errorf("%w: expected WatcherApplier but got %T", ErrInvalidWatcherApplierType, obj)
-	}
+func (d *WatcherApplierCustomDefaulter) Default(_ context.Context, watcherapplier *watcherv1beta1.WatcherApplier) error {
 	watcherapplierlog.Info("Defaulting for WatcherApplier", "name", watcherapplier.GetName())
 
 	watcherapplier.Default()
@@ -84,36 +76,24 @@ type WatcherApplierCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &WatcherApplierCustomValidator{}
+var _ admission.Validator[*watcherv1beta1.WatcherApplier] = &WatcherApplierCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type WatcherApplier.
-func (v *WatcherApplierCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	watcherapplier, ok := obj.(*watcherv1beta1.WatcherApplier)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected WatcherApplier but got %T", ErrInvalidWatcherApplierType, obj)
-	}
+func (v *WatcherApplierCustomValidator) ValidateCreate(_ context.Context, watcherapplier *watcherv1beta1.WatcherApplier) (admission.Warnings, error) {
 	watcherapplierlog.Info("Validation for WatcherApplier upon creation", "name", watcherapplier.GetName())
 
 	return watcherapplier.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type WatcherApplier.
-func (v *WatcherApplierCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	watcherapplier, ok := newObj.(*watcherv1beta1.WatcherApplier)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected WatcherApplier for newObj but got %T", ErrInvalidWatcherApplierType, newObj)
-	}
+func (v *WatcherApplierCustomValidator) ValidateUpdate(_ context.Context, oldObj, watcherapplier *watcherv1beta1.WatcherApplier) (admission.Warnings, error) {
 	watcherapplierlog.Info("Validation for WatcherApplier upon update", "name", watcherapplier.GetName())
 
 	return watcherapplier.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type WatcherApplier.
-func (v *WatcherApplierCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	watcherapplier, ok := obj.(*watcherv1beta1.WatcherApplier)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected WatcherApplier but got %T", ErrInvalidWatcherApplierType, obj)
-	}
+func (v *WatcherApplierCustomValidator) ValidateDelete(_ context.Context, watcherapplier *watcherv1beta1.WatcherApplier) (admission.Warnings, error) {
 	watcherapplierlog.Info("Validation for WatcherApplier upon deletion", "name", watcherapplier.GetName())
 
 	return watcherapplier.ValidateDelete()
