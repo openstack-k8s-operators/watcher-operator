@@ -6,6 +6,7 @@ secretGenerator:
 - literals:
   - AdminPassword=password
   - AodhPassword=password
+  - AetosPassword=password
   - CeilometerPassword=password
   - DbRootPassword=password
   - DatabasePassword=password
