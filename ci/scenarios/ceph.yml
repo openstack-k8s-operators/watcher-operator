@@ -5,11 +5,6 @@ cifmw_ceph_daemons_layout:
   dashboard_enabled: true
   cephfs_enabled: true
   ceph_nfs_enabled: true
-# Override the Ceph container tag and deploy Squid
-cifmw_cephadm_container_tag: "v19"
-# Override the Ceph Tools repo and install cephadm Squid
-cifmw_cephadm_repository_override: true
-cifmw_cephadm_version: "squid"
 cifmw_cephadm_prepare_host: true
 cifmw_services_manila_enabled: false
 cifmw_hci_prepare_extra_services:
