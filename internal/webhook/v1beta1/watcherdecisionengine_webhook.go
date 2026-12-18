@@ -18,12 +18,9 @@ package v1beta1
 
 import (
 	"context"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	watcherv1beta1 "github.com/openstack-k8s-operators/watcher-operator/api/v1beta1"
@@ -35,7 +32,7 @@ var watcherdecisionenginelog = logf.Log.WithName("watcherdecisionengine-resource
 
 // SetupWatcherDecisionEngineWebhookWithManager registers the webhook for WatcherDecisionEngine in the manager.
 func SetupWatcherDecisionEngineWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&watcherv1beta1.WatcherDecisionEngine{}).
+	return ctrl.NewWebhookManagedBy(mgr, &watcherv1beta1.WatcherDecisionEngine{}).
 		WithValidator(&WatcherDecisionEngineCustomValidator{}).
 		WithDefaulter(&WatcherDecisionEngineCustomDefaulter{}).
 		Complete()
@@ -54,15 +51,10 @@ type WatcherDecisionEngineCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &WatcherDecisionEngineCustomDefaulter{}
+var _ admission.Defaulter[*watcherv1beta1.WatcherDecisionEngine] = &WatcherDecisionEngineCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind WatcherDecisionEngine.
-func (d *WatcherDecisionEngineCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	watcherdecisionengine, ok := obj.(*watcherv1beta1.WatcherDecisionEngine)
-
-	if !ok {
-		return fmt.Errorf("%w: expected WatcherDecisionEngine but got %T", ErrInvalidWatcherDecisionEngineType, obj)
-	}
+func (d *WatcherDecisionEngineCustomDefaulter) Default(_ context.Context, watcherdecisionengine *watcherv1beta1.WatcherDecisionEngine) error {
 	watcherdecisionenginelog.Info("Defaulting for WatcherDecisionEngine", "name", watcherdecisionengine.GetName())
 
 	watcherdecisionengine.Default()
@@ -84,36 +76,24 @@ type WatcherDecisionEngineCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &WatcherDecisionEngineCustomValidator{}
+var _ admission.Validator[*watcherv1beta1.WatcherDecisionEngine] = &WatcherDecisionEngineCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type WatcherDecisionEngine.
-func (v *WatcherDecisionEngineCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	watcherdecisionengine, ok := obj.(*watcherv1beta1.WatcherDecisionEngine)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected WatcherDecisionEngine but got %T", ErrInvalidWatcherDecisionEngineType, obj)
-	}
+func (v *WatcherDecisionEngineCustomValidator) ValidateCreate(_ context.Context, watcherdecisionengine *watcherv1beta1.WatcherDecisionEngine) (admission.Warnings, error) {
 	watcherdecisionenginelog.Info("Validation for WatcherDecisionEngine upon creation", "name", watcherdecisionengine.GetName())
 
 	return watcherdecisionengine.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type WatcherDecisionEngine.
-func (v *WatcherDecisionEngineCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	watcherdecisionengine, ok := newObj.(*watcherv1beta1.WatcherDecisionEngine)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected WatcherDecisionEngine for newObj but got %T", ErrInvalidWatcherDecisionEngineType, newObj)
-	}
+func (v *WatcherDecisionEngineCustomValidator) ValidateUpdate(_ context.Context, oldObj, watcherdecisionengine *watcherv1beta1.WatcherDecisionEngine) (admission.Warnings, error) {
 	watcherdecisionenginelog.Info("Validation for WatcherDecisionEngine upon update", "name", watcherdecisionengine.GetName())
 
 	return watcherdecisionengine.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type WatcherDecisionEngine.
-func (v *WatcherDecisionEngineCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	watcherdecisionengine, ok := obj.(*watcherv1beta1.WatcherDecisionEngine)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected WatcherDecisionEngine but got %T", ErrInvalidWatcherDecisionEngineType, obj)
-	}
+func (v *WatcherDecisionEngineCustomValidator) ValidateDelete(_ context.Context, watcherdecisionengine *watcherv1beta1.WatcherDecisionEngine) (admission.Warnings, error) {
 	watcherdecisionenginelog.Info("Validation for WatcherDecisionEngine upon deletion", "name", watcherdecisionengine.GetName())
 
 	return watcherdecisionengine.ValidateDelete()

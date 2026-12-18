@@ -20,12 +20,9 @@ package v1beta1
 import (
 	"context"
 	"errors"
-	"fmt"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	watcherv1beta1 "github.com/openstack-k8s-operators/watcher-operator/api/v1beta1"
@@ -48,7 +45,7 @@ var watcherlog = logf.Log.WithName("watcher-resource")
 
 // SetupWatcherWebhookWithManager registers the webhook for Watcher in the manager.
 func SetupWatcherWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&watcherv1beta1.Watcher{}).
+	return ctrl.NewWebhookManagedBy(mgr, &watcherv1beta1.Watcher{}).
 		WithValidator(&WatcherCustomValidator{}).
 		WithDefaulter(&WatcherCustomDefaulter{}).
 		Complete()
@@ -67,15 +64,10 @@ type WatcherCustomDefaulter struct {
 	// TODO(user): Add more fields as needed for defaulting
 }
 
-var _ webhook.CustomDefaulter = &WatcherCustomDefaulter{}
+var _ admission.Defaulter[*watcherv1beta1.Watcher] = &WatcherCustomDefaulter{}
 
 // Default implements webhook.CustomDefaulter so a webhook will be registered for the Kind Watcher.
-func (d *WatcherCustomDefaulter) Default(_ context.Context, obj runtime.Object) error {
-	watcher, ok := obj.(*watcherv1beta1.Watcher)
-
-	if !ok {
-		return fmt.Errorf("%w: expected Watcher but got %T", ErrInvalidWatcherType, obj)
-	}
+func (d *WatcherCustomDefaulter) Default(_ context.Context, watcher *watcherv1beta1.Watcher) error {
 	watcherlog.Info("Defaulting for Watcher", "name", watcher.GetName())
 
 	watcher.Default()
@@ -97,36 +89,24 @@ type WatcherCustomValidator struct {
 	// TODO(user): Add more fields as needed for validation
 }
 
-var _ webhook.CustomValidator = &WatcherCustomValidator{}
+var _ admission.Validator[*watcherv1beta1.Watcher] = &WatcherCustomValidator{}
 
 // ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type Watcher.
-func (v *WatcherCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	watcher, ok := obj.(*watcherv1beta1.Watcher)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected Watcher but got %T", ErrInvalidWatcherType, obj)
-	}
+func (v *WatcherCustomValidator) ValidateCreate(_ context.Context, watcher *watcherv1beta1.Watcher) (admission.Warnings, error) {
 	watcherlog.Info("Validation for Watcher upon creation", "name", watcher.GetName())
 
 	return watcher.ValidateCreate()
 }
 
 // ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type Watcher.
-func (v *WatcherCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	watcher, ok := newObj.(*watcherv1beta1.Watcher)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected Watcher for newObj but got %T", ErrInvalidWatcherType, newObj)
-	}
+func (v *WatcherCustomValidator) ValidateUpdate(_ context.Context, oldObj, watcher *watcherv1beta1.Watcher) (admission.Warnings, error) {
 	watcherlog.Info("Validation for Watcher upon update", "name", watcher.GetName())
 
 	return watcher.ValidateUpdate(oldObj)
 }
 
 // ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type Watcher.
-func (v *WatcherCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	watcher, ok := obj.(*watcherv1beta1.Watcher)
-	if !ok {
-		return nil, fmt.Errorf("%w: expected Watcher but got %T", ErrInvalidWatcherType, obj)
-	}
+func (v *WatcherCustomValidator) ValidateDelete(_ context.Context, watcher *watcherv1beta1.Watcher) (admission.Warnings, error) {
 	watcherlog.Info("Validation for Watcher upon deletion", "name", watcher.GetName())
 
 	return watcher.ValidateDelete()
